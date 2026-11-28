@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Reels & Shorts Script Generator</title>
+<meta name="theme-color" content="#0f172a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Script Reels" />
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--surface-hover:#334155;--border:#334155;--primary:#6366f1;--primary-hover:#4f46e5;--accent:#ec4899;--text:#f8fafc;--text-muted:#94a3b8;--success:#10b981;--warning:#f59e0b;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6;padding:24px 16px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.container{max-width:1100px;margin:0 auto}
+header{text-align:center;margin-bottom:32px}
+header h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#818cf8,#f472b6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+header p{color:var(--text-muted);font-size:.95rem}
+.install-bar{display:none;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--primary);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:.9rem}
+.install-bar.show{display:flex}
+.install-bar button{width:auto;padding:8px 16px}
+.install-bar .close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-size:.95rem;transition:border-color .2s}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+.pill-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pill-btn{background:var(--bg);border:1px solid var(--border);color:var(--text-muted);padding:8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem;transition:all .2s}
+.pill-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-group{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background-color .2s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--bg);border:1px solid var(--border);color:var(--text)}
+.btn-secondary:hover{background:var(--surface-hover)}
+.output-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.stats{display:flex;gap:16px;font-size:.85rem;flex-wrap:wrap}
+.stat-badge{background:var(--bg);padding:6px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text-muted)}
+.stat-badge strong{color:var(--text)}
+.action-buttons{display:flex;gap:8px}
+.btn-sm{padding:8px 14px;font-size:.85rem;width:auto}
+.segment-list{display:flex;flex-direction:column;gap:16px}
+.segment-card{background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:8px;padding:16px}
+.segment-card.hook{border-left-color:#ec4899}.segment-card.setup{border-left-color:#f59e0b}.segment-card.value{border-left-color:#6366f1}.segment-card.cta{border-left-color:#10b981}
+.segment-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.segment-title{font-weight:700;font-size:.95rem}
+.time-tag{background:var(--surface);color:var(--text-muted);font-size:.75rem;padding:2px 8px;border-radius:6px;font-family:monospace}
+.segment-fields{display:grid;gap:10px}
+.field-row{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}
+@media(max-width:500px){.field-row{grid-template-columns:1fr;gap:4px}}
+.field-label{font-size:.8rem;font-weight:600;color:var(--text-muted);padding-top:8px}
+.editable-area{background:var(--surface);border:1px solid transparent;color:var(--text);padding:8px 10px;border-radius:6px;font-size:.92rem;resize:vertical;min-height:42px;width:100%}
+.editable-area:focus{border-color:var(--primary);background:#0b1120}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--success);color:#fff;padding:12px 20px;border-radius:8px;font-weight:600;font-size:.9rem;box-shadow:0 10px 15px -3px rgba(0,0,0,.3);opacity:0;transform:translateY(10px);pointer-events:none;transition:all .3s ease;z-index:100}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Reels & Shorts Script Generator</h1>
+<p>Rancang kerangka skrip video pendek berretensi tinggi dalam hitungan detik</p>
+</header>
+
+<div class="install-bar" id="install-bar">
+<span id="install-text">📲 Pasang aplikasi ini di perangkatmu agar bisa dibuka offline.</span>
+<span style="display:flex;gap:8px;align-items:center">
+<button type="button" class="btn btn-primary" id="btn-install">Instal</button>
+<button type="button" class="close" id="btn-install-close" aria-label="Tutup">✕</button>
+</span>
+</div>
+
+<div class="grid">
+<aside class="card">
+<div class="form-group"><label for="topic">Topik / Ide Konten</label>
+<input type="text" id="topic" value="Cara mengatur gaji bulanan agar tidak cepat habis" placeholder="Contoh: Tips belajar bahasa Inggris otodidak" /></div>
+<div class="form-group"><label for="audience">Target Audiens</label>
+<input type="text" id="audience" value="Pekerja kantoran usia 20-an" placeholder="Contoh: Mahasiswa, Pebisnis pemula" /></div>
+<div class="form-group"><label for="style">Gaya Penyampaian</label>
+<select id="style">
+<option value="edukasi">Edukasi / Tips Praktis</option>
+<option value="storytelling">Storytelling / Pengalaman</option>
+<option value="listicle">Listicle (3-5 Poin Cepat)</option>
+<option value="kontroversi">Opini Kuat / Mitos vs Fakta</option>
+</select></div>
+<div class="form-group"><label>Target Durasi Video</label>
+<div class="pill-group" id="duration-group">
+<button type="button" class="pill-btn" data-val="15">15 Detik</button>
+<button type="button" class="pill-btn active" data-val="30">30 Detik</button>
+<button type="button" class="pill-btn" data-val="60">60 Detik</button>
+</div></div>
+<div class="form-group"><label for="cta-type">Tujuan CTA (Ajakan)</label>
+<select id="cta-type">
+<option value="save">Simpan (Save) untuk nanti</option>
+<option value="comment">Komentar / Diskusi</option>
+<option value="follow">Follow untuk tips lanjutan</option>
+<option value="share">Bagikan (Share) ke teman</option>
+</select></div>
+<div class="btn-group">
+<button type="button" class="btn btn-primary" id="btn-generate">⚡ Buat / Perbarui Skrip</button>
+<button type="button" class="btn btn-secondary" id="btn-shuffle-hook">🎲 Acak Variasi Hook</button>
+</div>
+</aside>
+
+<main class="card">
+<div class="output-header">
+<div class="stats">
+<div class="stat-badge">Total Kata: <strong id="word-count">0</strong></div>
+<div class="stat-badge">Est. Bicara: <strong id="est-time">0 dtk</strong></div>
+</div>
+<div class="action-buttons">
+<button type="button" class="btn btn-secondary btn-sm" id="btn-copy">📋 Salin Skrip</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-download">💾 Unduh .TXT</button>
+</div>
+</div>
+<div class="segment-list" id="script-output"></div>
+</main>
+</div>
+</div>
+<div class="toast" id="toast">Berhasil disalin ke clipboard!</div>
+
+<script>
+let selectedDuration="30",currentHookIndex=0;
+const hookTemplates={
+edukasi:["Berhenti melakukan kesalahan ini kalau kamu ingin paham {topic}!","Kebanyakan {audience} masih salah kaprah soal {topic}. Ini cara benarnya.","Cuma butuh 30 detik buat kuasai {topic} tanpa ribet.","Rahasia {topic} yang jarang dibahas orang lain, khusus buat {audience}."],
+storytelling:["Dulu aku selalu gagal soal {topic}, sampai akhirnya sadar satu hal ini...","Ini penyesalan terbesarku sebagai {audience} terkait {topic}.","Awalnya aku kira {topic} itu mustahil, ternyata kuncinya sesimpel ini.","Cerita singkat bagaimana pandanganku tentang {topic} berubah total."],
+listicle:["3 hal wajib kamu tahu tentang {topic} sebelum terlambat!","Catat! Ini 3 trik {topic} paling ampuh buat {audience}.","Jangan skip! 3 langkah cepat kuasai {topic} mulai hari ini.","Kalau kamu {audience}, wajib simpan 3 tips {topic} ini."],
+kontroversi:["Unpopular opinion: Cara lama soal {topic} itu sudah nggak relevan!","Mitos terbesar tentang {topic} yang masih dipercaya banyak {audience}.","Jujur, 90% saran tentang {topic} di internet itu cuma buang waktu.","Stop percaya mitos soal {topic}! Fakta sebenarnya justru kebalikannya."]};
+const ctaTemplates={save:"Klik tombol Simpan (Save) sekarang biar nggak lupa pas butuh nanti!",comment:"Menurut kamu gimana? Tulis pengalamanmu di kolom komentar ya!",follow:"Follow akun ini biar nggak ketinggalan tips praktis lainnya setiap hari.",share:"Bagikan video ini ke teman {audience} kamu yang lagi butuh info ini!"};
+
+const $=id=>document.getElementById(id);
+const topicInput=$("topic"),audienceInput=$("audience"),styleSelect=$("style"),ctaSelect=$("cta-type");
+const durationBtns=document.querySelectorAll("#duration-group .pill-btn");
+const scriptOutput=$("script-output"),wordCountEl=$("word-count"),estTimeEl=$("est-time"),toastEl=$("toast");
+
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+durationBtns.forEach(btn=>btn.addEventListener("click",()=>{
+durationBtns.forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+selectedDuration=btn.dataset.val;generateScript();}));
+
+function fillTemplate(str,topic,audience){
+return str.replace(/{topic}/gi,topic.trim()||"topik ini").replace(/{audience}/gi,audience.trim()||"kamu");}
+
+function generateScript(){
+const topic=topicInput.value.trim()||"topik ini",audience=audienceInput.value.trim()||"pemula",style=styleSelect.value,ctaKey=ctaSelect.value,dur=parseInt(selectedDuration,10);
+const hooks=hookTemplates[style];
+const chosenHook=fillTemplate(hooks[currentHookIndex%hooks.length],topic,audience);
+const chosenCta=fillTemplate(ctaTemplates[ctaKey],topic,audience);
+const timeHook="00:00 - 00:03";
+const timeSetup=dur===15?"00:03 - 00:06":dur===30?"00:03 - 00:08":"00:03 - 00:12";
+const timeValue=dur===15?"00:06 - 00:12":dur===30?"00:08 - 00:25":"00:12 - 00:52";
+const timeCta=dur===15?"00:12 - 00:15":dur===30?"00:25 - 00:30":"00:52 - 01:00";
+const setupVoice=`Buat kamu para ${audience}, masalah seputar ${topic} sering bikin pusing kalau nggak tahu polanya.`;
+let valueVoice="";
+if(style==="listicle"){valueVoice=dur===15?`Pertama, fokus ke prioritas utama. Kedua, pangkas hal yang nggak perlu. Ketiga, evaluasi tiap minggu.`:`Pertama, mulai dari langkah paling kecil yang bisa langsung dieksekusi hari ini. Kedua, hindari jebakan umum yang sering dilakukan ${audience}. Ketiga, gunakan sistem pencatatan sederhana supaya progresnya kelihatan jelas.`;}
+else if(style==="storytelling"){valueVoice=dur===15?`Titik baliknya waktu aku ubah kebiasaan kecil setiap hari dan fokus pada konsistensi.`:`Waktu itu aku sadar, masalahnya bukan di kurangnya usaha, tapi strateginya yang keliru. Begitu aku ubah cara pendekatan terhadap ${topic} langkah demi langkah, hasilnya langsung terasa dalam beberapa minggu.`;}
+else if(style==="kontroversi"){valueVoice=dur===15?`Faktanya, pendekatan simpel justru jauh lebih efektif daripada teori rumit.`:`Banyak yang mengira ${topic} butuh modal besar atau waktu lama. Padahal, kalau kamu fokus ke akar masalahnya dan membuang langkah yang tidak perlu, hasilnya bisa dicapai jauh lebih cepat.`;}
+else{valueVoice=dur===15?`Kuncinya ada di satu hal: buat sistem yang otomatis dan mudah diulang setiap hari.`:`Langkah pertama, pahami dulu kondisi awal kamu saat ini. Langkah kedua, terapkan aturan praktis secara bertahap tanpa langsung memaksakan perubahan ekstrem. Dengan cara ini, ${topic} bakal terasa jauh lebih ringan.`;}
+renderSegments([
+{type:"hook",title:"1. HOOK (Penarik Perhatian)",time:timeHook,visual:"Close-up wajah ekspresif, gerakan tangan cepat, atau transisi snap-zoom.",voice:chosenHook,screenText:topic.toUpperCase().slice(0,35)+(topic.length>35?"...":"")},
+{type:"setup",title:"2. SETUP (Konteks & Masalah)",time:timeSetup,visual:"Ubah angle kamera sedikit atau tampilkan B-roll aktivitas sehari-hari.",voice:setupVoice,screenText:`Masalah umum ${audience}`},
+{type:"value",title:"3. ISI / VALUE (Solusi Inti)",time:timeValue,visual:"Tampilkan poin teks berurutan, screen recording, atau demonstrasi langsung.",voice:valueVoice,screenText:"Langkah Praktis & Solusi"},
+{type:"cta",title:"4. CTA (Ajakan Bertindak)",time:timeCta,visual:"Kembali ke kamera utama, menunjuk ke arah tombol Save/Komentar.",voice:chosenCta,screenText:"Simpan & Bagikan!"}]);}
+
+function renderSegments(segments){
+scriptOutput.innerHTML="";
+segments.forEach(seg=>{
+const card=document.createElement("div");
+card.className=`segment-card ${seg.type}`;
+card.innerHTML=`<div class="segment-top"><div class="segment-title">${seg.title}</div><span class="time-tag">${seg.time}</span></div>
+<div class="segment-fields">
+<div class="field-row"><span class="field-label">🎥 Visual / B-Roll</span><textarea class="editable-area visual-input" rows="2">${esc(seg.visual)}</textarea></div>
+<div class="field-row"><span class="field-label">🎙️ Voiceover</span><textarea class="editable-area voice-input" rows="2">${esc(seg.voice)}</textarea></div>
+<div class="field-row"><span class="field-label">🔤 Teks Layar</span><textarea class="editable-area text-input" rows="1">${esc(seg.screenText)}</textarea></div>
+</div>`;
+scriptOutput.appendChild(card);});
+document.querySelectorAll(".voice-input").forEach(el=>el.addEventListener("input",updateStats));
+updateStats();}
+
+function updateStats(){
+let t="";document.querySelectorAll(".voice-input").forEach(el=>t+=" "+el.value);
+const count=t.trim().split(/\s+/).filter(w=>w).length;
+wordCountEl.textContent=count;estTimeEl.textContent=`${Math.round(count/2.3)} dtk`;}
+
+function getFormattedScriptText(){
+let o=`=== SKRIP REELS / SHORTS ===\nTopik: ${topicInput.value.trim()||"Tanpa Judul"}\nTarget: ${audienceInput.value.trim()}\nDurasi Target: ${selectedDuration} Detik\n============================\n\n`;
+document.querySelectorAll(".segment-card").forEach(c=>{
+o+=`[${c.querySelector(".time-tag").textContent}] ${c.querySelector(".segment-title").textContent}\n- Visual    : ${c.querySelector(".visual-input").value.trim()}\n- Voiceover : "${c.querySelector(".voice-input").value.trim()}"\n- Teks Layar: ${c.querySelector(".text-input").value.trim()}\n\n`;});
+return o;}
+
+function showToast(m){toastEl.textContent=m;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2500);}
+
+$("btn-generate").addEventListener("click",generateScript);
+$("btn-shuffle-hook").addEventListener("click",()=>{currentHookIndex++;generateScript();});
+[styleSelect,ctaSelect].forEach(el=>el.addEventListener("change",generateScript));
+$("btn-copy").addEventListener("click",()=>{
+const text=getFormattedScriptText();
+const ok=()=>showToast("Skrip berhasil disalin ke clipboard!");
+if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok).catch(()=>showToast("Gagal menyalin"));
+else{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();ok();}});
+$("btn-download").addEventListener("click",()=>{
+const url=URL.createObjectURL(new Blob([getFormattedScriptText()],{type:"text/plain;charset=utf-8"}));
+const a=document.createElement("a");a.href=url;a.download="skrip-reels-shorts.txt";a.click();URL.revokeObjectURL(url);showToast("File .TXT berhasil diunduh!");});
+
+// ===== PWA: instal & offline =====
+let deferredPrompt=null;
+const bar=$("install-bar");
+const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(!isStandalone&&!sessionStorage.getItem("hideInstall"))bar.classList.add("show");});
+$("btn-install").addEventListener("click",async()=>{
+if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;bar.classList.remove("show");});
+$("btn-install-close").addEventListener("click",()=>{bar.classList.remove("show");try{sessionStorage.setItem("hideInstall","1")}catch(e){}});
+window.addEventListener("appinstalled",()=>{bar.classList.remove("show");showToast("Aplikasi berhasil diinstal!");});
+if(isIOS&&!isStandalone&&!sessionStorage.getItem("hideInstall")){
+$("install-text").textContent="📲 Di iPhone/iPad: ketuk tombol Bagikan lalu pilih “Tambah ke Layar Utama”.";
+$("btn-install").style.display="none";bar.classList.add("show");}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+
+generateScript();
+</script>
+</body>
+</html>
